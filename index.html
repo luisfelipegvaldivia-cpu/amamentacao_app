@@ -12,7 +12,7 @@
   <style>
     :root {
       --bg: #F2F6F3;
-      --card: rgba(255, 255, 255, 0.88);
+      --card: rgba(255, 255, 255, 0.9);
       --green-dark: #1B4332;
       --green-primary: #2D6A4F;
       --green-mid: #40916C;
@@ -44,7 +44,7 @@
       padding: 12px 4px 18px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
     }
 
     header h1 {
@@ -55,13 +55,20 @@
       color: var(--green-dark);
     }
 
-    header span {
+    .status-pill {
       font-size: 13px;
       font-weight: 600;
       color: var(--green-primary);
       background: var(--green-soft);
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .status-pill.error {
+      background: #FEE2E2;
+      color: #991B1B;
     }
 
     .card {
@@ -75,7 +82,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* Destaque da Última Mamada */
     .hero-card {
       background: linear-gradient(145deg, #1B4332 0%, #2D6A4F 100%);
       color: #FFFFFF;
@@ -142,7 +148,6 @@
       margin-top: 2px;
     }
 
-    /* Resumo de Médias */
     .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -173,7 +178,6 @@
       display: block;
     }
 
-    /* Formulário estilo iOS */
     .section-title {
       font-size: 17px;
       font-weight: 700;
@@ -223,7 +227,6 @@
       margin-bottom: 14px;
     }
 
-    /* Segmented Control iOS */
     .segmented {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -251,7 +254,6 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
 
-    /* Escala 1 a 5 */
     .scale-group {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -293,7 +295,6 @@
       opacity: 0.6;
     }
 
-    /* Lista cronológica */
     .log-item {
       display: flex;
       justify-content: space-between;
@@ -339,13 +340,22 @@
       font-weight: 600;
     }
 
-    /* Tab Bar Inferior estilo iOS */
+    .error-box {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
     .tab-bar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid var(--border);
@@ -385,12 +395,10 @@
 
   <header>
     <h1>Amamentação</h1>
-    <span id="syncStatus">Sincronizado</span>
+    <button type="button" class="status-pill" id="syncStatus" onclick="loadData()">Sincronizando...</button>
   </header>
 
-  <!-- ABA 1: INÍCIO (Destaque + Novo Registro + Últimos) -->
   <section id="view-home" class="view active">
-    <!-- Destaque Última Mamada -->
     <div class="card hero-card">
       <div class="hero-top">
         <span class="hero-label">Última Mamada</span>
@@ -407,7 +415,6 @@
       </div>
     </div>
 
-    <!-- Médias Gerais -->
     <div class="stats-row">
       <div class="stat-pill">
         <span>Tempo Médio</span>
@@ -423,7 +430,6 @@
       </div>
     </div>
 
-    <!-- Novo Registro -->
     <div class="card">
       <h2 class="section-title">Novo Registro</h2>
       <div style="margin-bottom: 12px;">
@@ -473,14 +479,12 @@
       <button type="button" class="btn-save" id="btnSave">Salvar Mamada</button>
     </div>
 
-    <!-- Lista Cronológica -->
     <div class="card">
       <h2 class="section-title">Últimos Registros</h2>
-      <div id="recentList">Carregando...</div>
+      <div id="recentList">Buscando dados na planilha...</div>
     </div>
   </section>
 
-  <!-- ABA 2: GRÁFICOS -->
   <section id="view-charts" class="view">
     <div class="card">
       <h2 class="section-title">Tempo de Mamada (min)</h2>
@@ -492,7 +496,6 @@
     </div>
   </section>
 
-  <!-- Navegação Inferior -->
   <nav class="tab-bar">
     <button class="tab-btn active" data-target="view-home">
       <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -505,7 +508,7 @@
   </nav>
 
   <script>
-    // COLE AQUI A URL DO SEU GOOGLE APPS SCRIPT
+    // MANTENHA AQUI A SUA URL DO APPS SCRIPT TERMINADA EM /exec
     const API_URL = 'https://script.google.com/macros/s/AKfycbwdXxcKbgiXX45jUTrTbtWjudL0sgfqzo9yWR61QKhz378wmOYQxL6GOC7Sl6oJCYa0/exec';
 
     let records = [];
@@ -515,7 +518,6 @@
     let chartDurationInstance = null;
     let chartScoresInstance = null;
 
-    // Inicializa data e horários atuais
     function setDefaultDateTime() {
       const now = new Date();
       const tzOffset = now.getTimezoneOffset() * 60000;
@@ -528,13 +530,12 @@
       updateDuration();
     }
 
-    // Cálculo automático da duração em minutos
     function calculateMinutes(startStr, endStr) {
       if (!startStr || !endStr) return 0;
       const [sh, sm] = startStr.split(':').map(Number);
       const [eh, em] = endStr.split(':').map(Number);
       let diff = (eh * 60 + em) - (sh * 60 + sm);
-      if (diff < 0) diff += 1440; // caso passe da meia-noite
+      if (diff < 0) diff += 1440;
       return diff;
     }
 
@@ -550,7 +551,6 @@
     document.getElementById('inputStart').addEventListener('change', updateDuration);
     document.getElementById('inputEnd').addEventListener('change', updateDuration);
 
-    // Seletores estilo iOS
     function bindSelector(containerId, callback) {
       const container = document.getElementById(containerId);
       container.querySelectorAll('button').forEach(btn => {
@@ -566,7 +566,6 @@
     bindSelector('diffSelector', val => selectedDiff = Number(val));
     bindSelector('painSelector', val => selectedPain = Number(val));
 
-    // Alternância de abas
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -577,110 +576,115 @@
       });
     });
 
-    // Carrega dados da planilha
-    async function loadData() {
-      const statusEl = document.getElementById('syncStatus');
-      statusEl.textContent = 'Atualizando...';
-      try {
-        const res = await fetch(API_URL);
-        const data = await res.json();
-        // Ordena cronologicamente do mais recente para o mais antigo
-        records = data.sort((a, b) => {
-          const dtA = `${a.Data}T${a.Inicio}`;
-          const dtB = `${b.Data}T${b.Inicio}`;
-          return dtB.localeCompare(dtA);
-        });
-        renderUI();
-        function renderUI() {
-  const listEl = document.getElementById('recentList');
-  const validRecords = records.filter(r => r && r.Data && r.Inicio);
-
-  if (!validRecords.length) {
-    document.getElementById('heroSide').textContent = '—';
-    document.getElementById('heroDuration').textContent = '-- min';
-    document.getElementById('heroTime').textContent = 'Sem registros';
-    document.getElementById('heroDate').textContent = '--/--';
-    document.getElementById('heroDiff').textContent = '-/5';
-    document.getElementById('heroPain').textContent = '-/5';
-    listEl.innerHTML = '<p style="color:var(--text-sec);font-size:14px;">Nenhuma mamada registrada ainda.</p>';
-    return;
-  }
-
-  const last = validRecords[0];
-  const [y, m, d] = String(last.Data).split('-');
-  document.getElementById('heroSide').textContent = `Peito ${last.Lado || '—'}`;
-  document.getElementById('heroDuration').textContent = `${last.Duracao_Min ?? '--'} min`;
-  document.getElementById('heroTime').textContent = `${last.Inicio} às ${last.Termino || '--:--'}`;
-  document.getElementById('heroDate').textContent = (d && m) ? `${d}/${m}` : '--/--';
-  document.getElementById('heroDiff').textContent = `${last.Dificuldade ?? '-'}/5`;
-  document.getElementById('heroPain').textContent = `${last.Dor ?? '-'}/5`;
-        statusEl.textContent = 'Sincronizado';
-      } catch (e) {
-        statusEl.textContent = 'Offline';
-        console.error(e);
-      }
+    function formatDateBR(isoDate) {
+      const parts = String(isoDate || '').split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}` : '--/--';
     }
 
-    // Atualiza destaque, médias e lista
-    function renderUI() {
+    async function loadData() {
+      const statusEl = document.getElementById('syncStatus');
       const listEl = document.getElementById('recentList');
-      if (!records.length) {
-        listEl.innerHTML = '<p style="color:var(--text-sec);font-size:14px;">Nenhuma mamada registrada ainda.</p>';
+      statusEl.classList.remove('error');
+      statusEl.textContent = 'Sincronizando...';
+
+      if (!API_URL || API_URL.includes('SUA_URL')) {
+        statusEl.classList.add('error');
+        statusEl.textContent = 'URL pendente';
+        listEl.innerHTML = '<div class="error-box">Cole a URL do Google Apps Script na variável <b>API_URL</b> do arquivo index.html.</div>';
         return;
       }
 
-      // 1. Destaque Última Mamada
+      try {
+        // Parâmetro t= evita cache antigo do navegador ou proxy
+        const urlWithNoCache = `${API_URL}${API_URL.includes('?') ? '&' : '?'}t=${Date.now()}`;
+        const res = await fetch(urlWithNoCache);
+        const text = await res.text();
+
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('O Apps Script não retornou JSON. Verifique se a implantação está como "Qualquer pessoa".');
+        }
+
+        if (data && data.error) {
+          throw new Error(`Erro no Apps Script: ${data.error}`);
+        }
+
+        if (!Array.isArray(data)) {
+          throw new Error('Formato de resposta inválido recebido da planilha.');
+        }
+
+        records = data
+          .filter(r => r && r.Data && r.Inicio)
+          .sort((a, b) => `${b.Data}T${b.Inicio}`.localeCompare(`${a.Data}T${a.Inicio}`));
+
+        renderUI();
+        statusEl.textContent = 'Sincronizado';
+      } catch (err) {
+        statusEl.classList.add('error');
+        statusEl.textContent = 'Erro de conexão';
+        listEl.innerHTML = `<div class="error-box"><b>Falha ao carregar:</b> ${err.message}</div>`;
+      }
+    }
+
+    function renderUI() {
+      const listEl = document.getElementById('recentList');
+
+      if (!records.length) {
+        document.getElementById('heroSide').textContent = '—';
+        document.getElementById('heroDuration').textContent = '-- min';
+        document.getElementById('heroTime').textContent = 'Sem registros';
+        document.getElementById('heroDate').textContent = '--/--';
+        document.getElementById('heroDiff').textContent = '-/5';
+        document.getElementById('heroPain').textContent = '-/5';
+        document.getElementById('avgDuration').textContent = '-- min';
+        document.getElementById('avgDiff').textContent = '-';
+        document.getElementById('avgPain').textContent = '-';
+        listEl.innerHTML = '<p style="color:var(--text-sec);font-size:14px;margin:0;">Nenhuma mamada registrada ainda. Use o formulário acima para adicionar a primeira.</p>';
+        return;
+      }
+
       const last = records[0];
-      const [y, m, d] = String(last.Data).split('-');
       document.getElementById('heroSide').textContent = `Peito ${last.Lado}`;
       document.getElementById('heroDuration').textContent = `${last.Duracao_Min} min`;
       document.getElementById('heroTime').textContent = `${last.Inicio} às ${last.Termino}`;
-      document.getElementById('heroDate').textContent = `${d}/${m}`;
+      document.getElementById('heroDate').textContent = formatDateBR(last.Data);
       document.getElementById('heroDiff').textContent = `${last.Dificuldade}/5`;
       document.getElementById('heroPain').textContent = `${last.Dor}/5`;
 
-      // Sugere automaticamente o peito oposto no formulário
       const nextSide = last.Lado === 'Esquerdo' ? 'Direito' : 'Esquerdo';
       document.querySelectorAll('#sideSelector button').forEach(b => {
         b.classList.toggle('active', b.dataset.val === nextSide);
       });
       selectedSide = nextSide;
 
-      // 2. Médias
+      const n = records.length;
       const sumDur = records.reduce((acc, r) => acc + Number(r.Duracao_Min || 0), 0);
       const sumDiff = records.reduce((acc, r) => acc + Number(r.Dificuldade || 0), 0);
       const sumPain = records.reduce((acc, r) => acc + Number(r.Dor || 0), 0);
-      const n = records.length;
 
       document.getElementById('avgDuration').textContent = `${Math.round(sumDur / n)} min`;
       document.getElementById('avgDiff').textContent = `${(sumDiff / n).toFixed(1)}/5`;
       document.getElementById('avgPain').textContent = `${(sumPain / n).toFixed(1)}/5`;
 
-      // 3. Lista cronológica
-      listEl.innerHTML = records.map(r => {
-        const [, mm, dd] = String(r.Data).split('-');
-        return `
-          <div class="log-item">
-            <div class="log-left">
-              <strong>${dd}/${mm} • ${r.Inicio} – ${r.Termino} (${r.Duracao_Min} min)</strong>
-              <span>Intervalo registrado</span>
-            </div>
-            <div class="log-right">
-              <div class="pill-side">${r.Lado}</div>
-              <div class="log-scores">Dif: ${r.Dificuldade}/5 · Dor: ${r.Dor}/5</div>
-            </div>
+      listEl.innerHTML = records.map(r => `
+        <div class="log-item">
+          <div class="log-left">
+            <strong>${formatDateBR(r.Data)} • ${r.Inicio} – ${r.Termino} (${r.Duracao_Min} min)</strong>
+            <span>Intervalo registrado</span>
           </div>
-        `;
-      }).join('');
+          <div class="log-right">
+            <div class="pill-side">${r.Lado}</div>
+            <div class="log-scores">Dif: ${r.Dificuldade}/5 · Dor: ${r.Dor}/5</div>
+          </div>
+        </div>
+      `).join('');
     }
 
-    // Gráficos
     function renderCharts() {
-      const chrono = [...records].reverse().slice(-15); // últimos 15 em ordem crescente
-      const labels = chrono.map(r => {
-        const [, mm, dd] = String(r.Data).split('-');
-        return `${dd}/${mm} ${r.Inicio}`;
-      });
+      const chrono = [...records].reverse().slice(-15);
+      const labels = chrono.map(r => `${formatDateBR(r.Data)} ${r.Inicio}`);
 
       if (chartDurationInstance) chartDurationInstance.destroy();
       if (chartScoresInstance) chartScoresInstance.destroy();
@@ -733,7 +737,6 @@
       });
     }
 
-    // Salvar novo registro
     document.getElementById('btnSave').addEventListener('click', async () => {
       const btn = document.getElementById('btnSave');
       const data = document.getElementById('inputDate').value;
@@ -768,7 +771,6 @@
           body: JSON.stringify(payload)
         });
 
-        // Atualiza localmente de imediato e depois ressincroniza
         records.unshift({
           ID: payload.id,
           Data: payload.data,
@@ -780,17 +782,20 @@
           Dor: payload.dor
         });
         renderUI();
-        setTimeout(loadData, 1500);
+        setTimeout(loadData, 2000);
       } catch (e) {
-        alert('Erro ao salvar na planilha.');
+        alert('Erro ao enviar os dados: ' + e.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Salvar Mamada';
       }
     });
 
+    // Desregistra service workers antigos para evitar cache travado
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        for (let reg of regs) reg.unregister();
+      });
     }
 
     setDefaultDateTime();
