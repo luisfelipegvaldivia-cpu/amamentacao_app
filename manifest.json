@@ -4,11 +4,10 @@
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#F2F6F3",
-  "theme_color": "#1E5631",
-  "orientation": "portrait",
+  "theme_color": "#1B4332",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/3050/3050253.png",
+      "src": "icon.png.jpeg",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
