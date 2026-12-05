@@ -758,6 +758,18 @@
       });
     }
 
+    // Mesma lógica híbrida da leitura (fetch primeiro, JSONP de reserva) para qualquer ação
+    async function requestAPI(paramsObj = {}) {
+      const qs = new URLSearchParams({ ...paramsObj, t: Date.now().toString() }).toString();
+      const url = `${API_URL}?${qs}`;
+      try {
+        const res = await fetch(url);
+        return await res.json();
+      } catch (fetchErr) {
+        return await fetchJSONP(url);
+      }
+    }
+
     async function loadData() {
       const statusEl = document.getElementById('syncStatus');
       const listEl = document.getElementById('recentList');
@@ -765,13 +777,7 @@
       statusEl.textContent = 'Sincronizando...';
 
       try {
-        let data;
-        try {
-          const res = await fetch(`${API_URL}?t=${Date.now()}`);
-          data = await res.json();
-        } catch (fetchErr) {
-          data = await fetchJSONP(API_URL);
-        }
+        const data = await requestAPI();
 
         if (data && data.error) {
           throw new Error(`Erro no Apps Script: ${data.error}`);
@@ -816,21 +822,15 @@
       const statusEl = document.getElementById('syncStatus');
       statusEl.textContent = 'Excluindo...';
 
-      // Remove imediatamente da tela
       records = records.filter(r => String(r.ID) !== String(id));
       renderUI();
 
       try {
-        await fetch(API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'delete', id: String(id) })
-        });
-        setTimeout(loadData, 1800);
+        await requestAPI({ action: 'delete', id: String(id) });
+        await loadData();
       } catch (err) {
         alert('Erro ao excluir da planilha: ' + err.message);
-        loadData();
+        await loadData();
       }
     }
 
@@ -958,6 +958,7 @@
 
     document.getElementById('btnSave').addEventListener('click', async () => {
       const btn = document.getElementById('btnSave');
+      const statusEl = document.getElementById('syncStatus');
       const data = document.getElementById('inputDate').value;
       const inicio = document.getElementById('inputStart').value;
       const termino = document.getElementById('inputEnd').value;
@@ -970,6 +971,7 @@
 
       btn.disabled = true;
       btn.textContent = 'Salvando...';
+      statusEl.textContent = 'Salvando...';
 
       const payload = {
         action: 'create',
@@ -977,34 +979,18 @@
         data,
         inicio,
         termino,
-        duracao_min,
+        duracao_min: String(duracao_min),
         lado: selectedSide,
-        dificuldade: selectedDiff,
-        dor: selectedPain
+        dificuldade: String(selectedDiff),
+        dor: String(selectedPain)
       };
 
       try {
-        await fetch(API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-
-        records.unshift({
-          ID: payload.id,
-          Data: payload.data,
-          Inicio: payload.inicio,
-          Termino: payload.termino,
-          Duracao_Min: payload.duracao_min,
-          Lado: payload.lado,
-          Dificuldade: payload.dificuldade,
-          Dor: payload.dor
-        });
-        renderUI();
-        setTimeout(loadData, 2000);
+        const res = await requestAPI(payload);
+        if (res && res.error) throw new Error(res.error);
+        await loadData();
       } catch (e) {
-        alert('Erro ao enviar os dados: ' + e.message);
+        alert('Erro ao salvar na planilha: ' + e.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'Salvar Mamada';
