@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F2F6F3" />
+  <title>Amamentação</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #F2F6F3;
+      --card: rgba(255, 255, 255, 0.88);
+      --green-dark: #1B4332;
+      --green-primary: #2D6A4F;
+      --green-mid: #40916C;
+      --green-soft: #D8F3DC;
+      --green-mint: #E9F5EC;
+      --text-main: #102A1E;
+      --text-sec: #526D5E;
+      --border: rgba(45, 106, 79, 0.14);
+      --shadow: 0 8px 24px rgba(27, 67, 50, 0.07);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-main);
+      padding: env(safe-area-inset-top, 16px) 16px calc(92px + env(safe-area-inset-bottom, 16px));
+      max-width: 520px;
+      margin-inline: auto;
+    }
+
+    header {
+      padding: 12px 4px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.6px;
+      color: var(--green-dark);
+    }
+
+    header span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green-primary);
+      background: var(--green-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Destaque da Última Mamada */
+    .hero-card {
+      background: linear-gradient(145deg, #1B4332 0%, #2D6A4F 100%);
+      color: #FFFFFF;
+      border: none;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .hero-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      opacity: 0.82;
+      font-weight: 600;
+    }
+
+    .side-badge {
+      background: #95D5B2;
+      color: #081C15;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 999px;
+      letter-spacing: -0.2px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero-main {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hero-duration {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+
+    .hero-time {
+      font-size: 15px;
+      opacity: 0.9;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+    }
+
+    .hero-metrics div strong {
+      display: block;
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    /* Resumo de Médias */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-pill span {
+      font-size: 11px;
+      color: var(--text-sec);
+      font-weight: 600;
+      display: block;
+    }
+
+    .stat-pill strong {
+      font-size: 19px;
+      color: var(--green-dark);
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* Formulário estilo iOS */
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin: 0 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sec);
+      margin-bottom: 5px;
+    }
+
+    input[type="date"],
+    input[type="time"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--green-mint);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .duration-preview {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    /* Segmented Control iOS */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #E2ECE5;
+      padding: 3px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sec);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .segmented button.active {
+      background: #FFFFFF;
+      color: var(--green-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Escala 1 a 5 */
+    .scale-group {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .scale-btn {
+      border: 1px solid var(--border);
+      background: var(--green-mint);
+      color: var(--text-main);
+      padding: 10px 0;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .scale-btn.active {
+      background: var(--green-primary);
+      color: #FFFFFF;
+      border-color: var(--green-primary);
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: var(--green-primary);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(45, 106, 79, 0.25);
+    }
+
+    .btn-save:disabled {
+      opacity: 0.6;
+    }
+
+    /* Lista cronológica */
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .log-left strong {
+      font-size: 15px;
+      color: var(--green-dark);
+      display: block;
+    }
+
+    .log-left span {
+      font-size: 12px;
+      color: var(--text-sec);
+    }
+
+    .log-right {
+      text-align: right;
+    }
+
+    .pill-side {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      margin-bottom: 4px;
+    }
+
+    .log-scores {
+      font-size: 12px;
+      color: var(--text-sec);
+      font-weight: 600;
+    }
+
+    /* Tab Bar Inferior estilo iOS */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 100;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-sec);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--green-primary);
+    }
+
+    .tab-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Amamentação</h1>
+    <span id="syncStatus">Sincronizado</span>
+  </header>
+
+  <!-- ABA 1: INÍCIO (Destaque + Novo Registro + Últimos) -->
+  <section id="view-home" class="view active">
+    <!-- Destaque Última Mamada -->
+    <div class="card hero-card">
+      <div class="hero-top">
+        <span class="hero-label">Última Mamada</span>
+        <span class="side-badge" id="heroSide">—</span>
+      </div>
+      <div class="hero-main">
+        <div class="hero-duration" id="heroDuration">-- min</div>
+        <div class="hero-time" id="heroTime">Sem registros</div>
+      </div>
+      <div class="hero-metrics">
+        <div>Data<strong id="heroDate">--/--</strong></div>
+        <div>Dificuldade<strong id="heroDiff">-/5</strong></div>
+        <div>Dor<strong id="heroPain">-/5</strong></div>
+      </div>
+    </div>
+
+    <!-- Médias Gerais -->
+    <div class="stats-row">
+      <div class="stat-pill">
+        <span>Tempo Médio</span>
+        <strong id="avgDuration">-- min</strong>
+      </div>
+      <div class="stat-pill">
+        <span>Dificuldade Média</span>
+        <strong id="avgDiff">-</strong>
+      </div>
+      <div class="stat-pill">
+        <span>Dor Média</span>
+        <strong id="avgPain">-</strong>
+      </div>
+    </div>
+
+    <!-- Novo Registro -->
+    <div class="card">
+      <h2 class="section-title">Novo Registro</h2>
+      <div style="margin-bottom: 12px;">
+        <label>Data</label>
+        <input type="date" id="inputDate" />
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Início</label>
+          <input type="time" id="inputStart" />
+        </div>
+        <div>
+          <label>Término</label>
+          <input type="time" id="inputEnd" />
+        </div>
+      </div>
+
+      <div class="duration-preview">
+        <span>Tempo total calculado</span>
+        <span id="calcDuration">0 min</span>
+      </div>
+
+      <label>Lado do peito ofertado</label>
+      <div class="segmented" id="sideSelector">
+        <button type="button" data-val="Esquerdo" class="active">Esquerdo</button>
+        <button type="button" data-val="Direito">Direito</button>
+      </div>
+
+      <label>Gradação de Dificuldade (1 = Fácil, 5 = Muito difícil)</label>
+      <div class="scale-group" id="diffSelector">
+        <button type="button" class="scale-btn active" data-val="1">1</button>
+        <button type="button" class="scale-btn" data-val="2">2</button>
+        <button type="button" class="scale-btn" data-val="3">3</button>
+        <button type="button" class="scale-btn" data-val="4">4</button>
+        <button type="button" class="scale-btn" data-val="5">5</button>
+      </div>
+
+      <label>Gradação de Dor (1 = Sem dor, 5 = Dor intensa)</label>
+      <div class="scale-group" id="painSelector">
+        <button type="button" class="scale-btn active" data-val="1">1</button>
+        <button type="button" class="scale-btn" data-val="2">2</button>
+        <button type="button" class="scale-btn" data-val="3">3</button>
+        <button type="button" class="scale-btn" data-val="4">4</button>
+        <button type="button" class="scale-btn" data-val="5">5</button>
+      </div>
+
+      <button type="button" class="btn-save" id="btnSave">Salvar Mamada</button>
+    </div>
+
+    <!-- Lista Cronológica -->
+    <div class="card">
+      <h2 class="section-title">Últimos Registros</h2>
+      <div id="recentList">Carregando...</div>
+    </div>
+  </section>
+
+  <!-- ABA 2: GRÁFICOS -->
+  <section id="view-charts" class="view">
+    <div class="card">
+      <h2 class="section-title">Tempo de Mamada (min)</h2>
+      <canvas id="chartDuration" height="190"></canvas>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Evolução de Dificuldade e Dor (1-5)</h2>
+      <canvas id="chartScores" height="210"></canvas>
+    </div>
+  </section>
+
+  <!-- Navegação Inferior -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-target="view-home">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Registros
+    </button>
+    <button class="tab-btn" data-target="view-charts">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Gráficos
+    </button>
+  </nav>
+
+  <script>
+    // COLE AQUI A URL DO SEU GOOGLE APPS SCRIPT
+    const API_URL = 'SUA_URL_DO_APPS_SCRIPT_AQUI';
+
+    let records = [];
+    let selectedSide = 'Esquerdo';
+    let selectedDiff = 1;
+    let selectedPain = 1;
+    let chartDurationInstance = null;
+    let chartScoresInstance = null;
+
+    // Inicializa data e horários atuais
+    function setDefaultDateTime() {
+      const now = new Date();
+      const tzOffset = now.getTimezoneOffset() * 60000;
+      const localISOTime = new Date(now - tzOffset).toISOString().slice(0, 16);
+      document.getElementById('inputDate').value = localISOTime.slice(0, 10);
+      document.getElementById('inputEnd').value = localISOTime.slice(11, 16);
+
+      const startObj = new Date(now.getTime() - 20 * 60000 - tzOffset);
+      document.getElementById('inputStart').value = startObj.toISOString().slice(11, 16);
+      updateDuration();
+    }
+
+    // Cálculo automático da duração em minutos
+    function calculateMinutes(startStr, endStr) {
+      if (!startStr || !endStr) return 0;
+      const [sh, sm] = startStr.split(':').map(Number);
+      const [eh, em] = endStr.split(':').map(Number);
+      let diff = (eh * 60 + em) - (sh * 60 + sm);
+      if (diff < 0) diff += 1440; // caso passe da meia-noite
+      return diff;
+    }
+
+    function updateDuration() {
+      const mins = calculateMinutes(
+        document.getElementById('inputStart').value,
+        document.getElementById('inputEnd').value
+      );
+      document.getElementById('calcDuration').textContent = `${mins} min`;
+      return mins;
+    }
+
+    document.getElementById('inputStart').addEventListener('change', updateDuration);
+    document.getElementById('inputEnd').addEventListener('change', updateDuration);
+
+    // Seletores estilo iOS
+    function bindSelector(containerId, callback) {
+      const container = document.getElementById(containerId);
+      container.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          container.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          callback(btn.dataset.val);
+        });
+      });
+    }
+
+    bindSelector('sideSelector', val => selectedSide = val);
+    bindSelector('diffSelector', val => selectedDiff = Number(val));
+    bindSelector('painSelector', val => selectedPain = Number(val));
+
+    // Alternância de abas
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+        if (btn.dataset.target === 'view-charts') renderCharts();
+      });
+    });
+
+    // Carrega dados da planilha
+    async function loadData() {
+      const statusEl = document.getElementById('syncStatus');
+      statusEl.textContent = 'Atualizando...';
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        // Ordena cronologicamente do mais recente para o mais antigo
+        records = data.sort((a, b) => {
+          const dtA = `${a.Data}T${a.Inicio}`;
+          const dtB = `${b.Data}T${b.Inicio}`;
+          return dtB.localeCompare(dtA);
+        });
+        renderUI();
+        statusEl.textContent = 'Sincronizado';
+      } catch (e) {
+        statusEl.textContent = 'Offline';
+        console.error(e);
+      }
+    }
+
+    // Atualiza destaque, médias e lista
+    function renderUI() {
+      const listEl = document.getElementById('recentList');
+      if (!records.length) {
+        listEl.innerHTML = '<p style="color:var(--text-sec);font-size:14px;">Nenhuma mamada registrada ainda.</p>';
+        return;
+      }
+
+      // 1. Destaque Última Mamada
+      const last = records[0];
+      const [y, m, d] = String(last.Data).split('-');
+      document.getElementById('heroSide').textContent = `Peito ${last.Lado}`;
+      document.getElementById('heroDuration').textContent = `${last.Duracao_Min} min`;
+      document.getElementById('heroTime').textContent = `${last.Inicio} às ${last.Termino}`;
+      document.getElementById('heroDate').textContent = `${d}/${m}`;
+      document.getElementById('heroDiff').textContent = `${last.Dificuldade}/5`;
+      document.getElementById('heroPain').textContent = `${last.Dor}/5`;
+
+      // Sugere automaticamente o peito oposto no formulário
+      const nextSide = last.Lado === 'Esquerdo' ? 'Direito' : 'Esquerdo';
+      document.querySelectorAll('#sideSelector button').forEach(b => {
+        b.classList.toggle('active', b.dataset.val === nextSide);
+      });
+      selectedSide = nextSide;
+
+      // 2. Médias
+      const sumDur = records.reduce((acc, r) => acc + Number(r.Duracao_Min || 0), 0);
+      const sumDiff = records.reduce((acc, r) => acc + Number(r.Dificuldade || 0), 0);
+      const sumPain = records.reduce((acc, r) => acc + Number(r.Dor || 0), 0);
+      const n = records.length;
+
+      document.getElementById('avgDuration').textContent = `${Math.round(sumDur / n)} min`;
+      document.getElementById('avgDiff').textContent = `${(sumDiff / n).toFixed(1)}/5`;
+      document.getElementById('avgPain').textContent = `${(sumPain / n).toFixed(1)}/5`;
+
+      // 3. Lista cronológica
+      listEl.innerHTML = records.map(r => {
+        const [, mm, dd] = String(r.Data).split('-');
+        return `
+          <div class="log-item">
+            <div class="log-left">
+              <strong>${dd}/${mm} • ${r.Inicio} – ${r.Termino} (${r.Duracao_Min} min)</strong>
+              <span>Intervalo registrado</span>
+            </div>
+            <div class="log-right">
+              <div class="pill-side">${r.Lado}</div>
+              <div class="log-scores">Dif: ${r.Dificuldade}/5 · Dor: ${r.Dor}/5</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Gráficos
+    function renderCharts() {
+      const chrono = [...records].reverse().slice(-15); // últimos 15 em ordem crescente
+      const labels = chrono.map(r => {
+        const [, mm, dd] = String(r.Data).split('-');
+        return `${dd}/${mm} ${r.Inicio}`;
+      });
+
+      if (chartDurationInstance) chartDurationInstance.destroy();
+      if (chartScoresInstance) chartScoresInstance.destroy();
+
+      chartDurationInstance = new Chart(document.getElementById('chartDuration'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Minutos',
+            data: chrono.map(r => Number(r.Duracao_Min)),
+            backgroundColor: '#2D6A4F',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      chartScoresInstance = new Chart(document.getElementById('chartScores'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Dificuldade',
+              data: chrono.map(r => Number(r.Dificuldade)),
+              borderColor: '#1B4332',
+              backgroundColor: 'rgba(27, 67, 50, 0.12)',
+              tension: 0.35,
+              fill: true
+            },
+            {
+              label: 'Dor',
+              data: chrono.map(r => Number(r.Dor)),
+              borderColor: '#74C69D',
+              backgroundColor: 'rgba(116, 198, 157, 0.15)',
+              tension: 0.35,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          scales: { y: { min: 0, max: 5, ticks: { stepSize: 1 } } }
+        }
+      });
+    }
+
+    // Salvar novo registro
+    document.getElementById('btnSave').addEventListener('click', async () => {
+      const btn = document.getElementById('btnSave');
+      const data = document.getElementById('inputDate').value;
+      const inicio = document.getElementById('inputStart').value;
+      const termino = document.getElementById('inputEnd').value;
+      const duracao_min = updateDuration();
+
+      if (!data || !inicio || !termino) {
+        alert('Preencha data, início e término.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      const payload = {
+        id: Date.now().toString(),
+        data,
+        inicio,
+        termino,
+        duracao_min,
+        lado: selectedSide,
+        dificuldade: selectedDiff,
+        dor: selectedPain
+      };
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        // Atualiza localmente de imediato e depois ressincroniza
+        records.unshift({
+          ID: payload.id,
+          Data: payload.data,
+          Inicio: payload.inicio,
+          Termino: payload.termino,
+          Duracao_Min: payload.duracao_min,
+          Lado: payload.lado,
+          Dificuldade: payload.dificuldade,
+          Dor: payload.dor
+        });
+        renderUI();
+        setTimeout(loadData, 1500);
+      } catch (e) {
+        alert('Erro ao salvar na planilha.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar Mamada';
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+
+    setDefaultDateTime();
+    loadData();
+  </script>
+</body>
+</html>
