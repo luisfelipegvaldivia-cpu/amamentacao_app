@@ -508,8 +508,8 @@
   </nav>
 
   <script>
-    // MANTENHA AQUI A SUA URL DO APPS SCRIPT TERMINADA EM /exec
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwdXxcKbgiXX45jUTrTbtWjudL0sgfqzo9yWR61QKhz378wmOYQxL6GOC7Sl6oJCYa0/exec';
+    // COLE AQUI A SUA URL DO APPS SCRIPT TERMINADA EM /exec
+    const API_URL = 'SUA_URL_DO_APPS_SCRIPT_AQUI';
 
     let records = [];
     let selectedSide = 'Esquerdo';
@@ -576,9 +576,55 @@
       });
     });
 
+    // Converte qualquer formato vindo da planilha para YYYY-MM-DD
+    function normalizeDate(raw) {
+      if (!raw) return '';
+      const str = String(raw).trim().replace(/^'/, '');
+
+      const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+
+      const brMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (brMatch) return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
+
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, '0');
+        const d = String(parsed.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      return str;
+    }
+
+    // Converte qualquer formato de hora vindo da planilha para HH:MM
+    function normalizeTime(raw) {
+      if (!raw) return '';
+      const str = String(raw).trim().replace(/^'/, '');
+
+      if (str.includes('T')) {
+        const parsed = new Date(str);
+        if (!isNaN(parsed.getTime())) {
+          return parsed.toLocaleTimeString('pt-BR', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          });
+        }
+      }
+
+      const timeMatch = str.match(/(\d{1,2}):(\d{2})/);
+      if (timeMatch) {
+        return `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`;
+      }
+
+      return str;
+    }
+
     function formatDateBR(isoDate) {
-      const parts = String(isoDate || '').split('-');
-      return parts.length === 3 ? `${parts[2]}/${parts[1]}` : '--/--';
+      const clean = normalizeDate(isoDate);
+      const parts = clean.split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}` : clean || '--/--';
     }
 
     async function loadData() {
@@ -595,7 +641,6 @@
       }
 
       try {
-        // Parâmetro t= evita cache antigo do navegador ou proxy
         const urlWithNoCache = `${API_URL}${API_URL.includes('?') ? '&' : '?'}t=${Date.now()}`;
         const res = await fetch(urlWithNoCache);
         const text = await res.text();
@@ -616,7 +661,13 @@
         }
 
         records = data
-          .filter(r => r && r.Data && r.Inicio)
+          .map(r => ({
+            ...r,
+            Data: normalizeDate(r.Data),
+            Inicio: normalizeTime(r.Inicio),
+            Termino: normalizeTime(r.Termino)
+          }))
+          .filter(r => r.Data && r.Inicio)
           .sort((a, b) => `${b.Data}T${b.Inicio}`.localeCompare(`${a.Data}T${a.Inicio}`));
 
         renderUI();
@@ -791,7 +842,6 @@
       }
     });
 
-    // Desregistra service workers antigos para evitar cache travado
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         for (let reg of regs) reg.unregister();
