@@ -508,7 +508,6 @@
   </nav>
 
   <script>
-    // COLE AQUI  
     const API_URL = 'https://script.google.com/macros/s/AKfycbwdXxcKbgiXX45jUTrTbtWjudL0sgfqzo9yWR61QKhz378wmOYQxL6GOC7Sl6oJCYa0/exec';
 
     let records = [];
@@ -640,29 +639,52 @@
       return parts.length === 3 ? `${parts[2]}/${parts[1]}` : clean || '--/--';
     }
 
+    // Leitura via JSONP (evita bloqueio de CORS no redirecionamento do Google Apps Script)
+    function fetchJSONP(url) {
+      return new Promise((resolve, reject) => {
+        const callbackName = 'jsonp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('Tempo esgotado ao aguardar resposta do Google Apps Script.'));
+        }, 12000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[callbackName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[callbackName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Falha ao carregar script do Google. Verifique se a implantação está como "Qualquer pessoa".'));
+        };
+
+        script.src = `${url}${url.includes('?') ? '&' : '?'}callback=${callbackName}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
     async function loadData() {
       const statusEl = document.getElementById('syncStatus');
       const listEl = document.getElementById('recentList');
       statusEl.classList.remove('error');
       statusEl.textContent = 'Sincronizando...';
 
-      if (!API_URL || API_URL.includes('SUA_URL')) {
-        statusEl.classList.add('error');
-        statusEl.textContent = 'URL pendente';
-        listEl.innerHTML = '<div class="error-box">Cole a URL do Google Apps Script na variável <b>API_URL</b> do arquivo index.html.</div>';
-        return;
-      }
-
       try {
-        const urlWithNoCache = `${API_URL}${API_URL.includes('?') ? '&' : '?'}t=${Date.now()}`;
-        const res = await fetch(urlWithNoCache);
-        const text = await res.text();
-
+        // Tenta fetch padrão primeiro; se falhar por CORS, usa JSONP automaticamente
         let data;
         try {
-          data = JSON.parse(text);
-        } catch (parseErr) {
-          throw new Error('O Apps Script não retornou JSON. Verifique se a implantação está como "Qualquer pessoa".');
+          const res = await fetch(`${API_URL}?t=${Date.now()}`);
+          data = await res.json();
+        } catch (fetchErr) {
+          data = await fetchJSONP(API_URL);
         }
 
         if (data && data.error) {
@@ -756,3 +778,118 @@
       const labels = chrono.map(r => `${formatDateBR(r.Data)} ${r.Inicio}`);
 
       if (chartDurationInstance) chartDurationInstance.destroy();
+      if (chartScoresInstance) chartScoresInstance.destroy();
+
+      chartDurationInstance = new Chart(document.getElementById('chartDuration'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Minutos',
+            data: chrono.map(r => Number(r.Duracao_Min)),
+            backgroundColor: '#2D6A4F',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      chartScoresInstance = new Chart(document.getElementById('chartScores'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Dificuldade',
+              data: chrono.map(r => Number(r.Dificuldade)),
+              borderColor: '#1B4332',
+              backgroundColor: 'rgba(27, 67, 50, 0.12)',
+              tension: 0.35,
+              fill: true
+            },
+            {
+              label: 'Dor',
+              data: chrono.map(r => Number(r.Dor)),
+              borderColor: '#74C69D',
+              backgroundColor: 'rgba(116, 198, 157, 0.15)',
+              tension: 0.35,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          scales: { y: { min: 0, max: 5, ticks: { stepSize: 1 } } }
+        }
+      });
+    }
+
+    document.getElementById('btnSave').addEventListener('click', async () => {
+      const btn = document.getElementById('btnSave');
+      const data = document.getElementById('inputDate').value;
+      const inicio = document.getElementById('inputStart').value;
+      const termino = document.getElementById('inputEnd').value;
+      const duracao_min = updateDuration();
+
+      if (!data || !inicio || !termino) {
+        alert('Preencha data, início e término.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+
+      const payload = {
+        id: Date.now().toString(),
+        data,
+        inicio,
+        termino,
+        duracao_min,
+        lado: selectedSide,
+        dificuldade: selectedDiff,
+        dor: selectedPain
+      };
+
+      try {
+        await fetch(API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        records.unshift({
+          ID: payload.id,
+          Data: payload.data,
+          Inicio: payload.inicio,
+          Termino: payload.termino,
+          Duracao_Min: payload.duracao_min,
+          Lado: payload.lado,
+          Dificuldade: payload.dificuldade,
+          Dor: payload.dor
+        });
+        renderUI();
+        setTimeout(loadData, 2000);
+      } catch (e) {
+        alert('Erro ao enviar os dados: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Salvar Mamada';
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        for (let reg of regs) reg.unregister();
+      });
+    }
+
+    setDefaultDateTime();
+    loadData();
+  </script>
+</body>
+</html>
