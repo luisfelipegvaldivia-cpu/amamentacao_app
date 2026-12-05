@@ -591,6 +591,29 @@
           return dtB.localeCompare(dtA);
         });
         renderUI();
+        function renderUI() {
+  const listEl = document.getElementById('recentList');
+  const validRecords = records.filter(r => r && r.Data && r.Inicio);
+
+  if (!validRecords.length) {
+    document.getElementById('heroSide').textContent = '—';
+    document.getElementById('heroDuration').textContent = '-- min';
+    document.getElementById('heroTime').textContent = 'Sem registros';
+    document.getElementById('heroDate').textContent = '--/--';
+    document.getElementById('heroDiff').textContent = '-/5';
+    document.getElementById('heroPain').textContent = '-/5';
+    listEl.innerHTML = '<p style="color:var(--text-sec);font-size:14px;">Nenhuma mamada registrada ainda.</p>';
+    return;
+  }
+
+  const last = validRecords[0];
+  const [y, m, d] = String(last.Data).split('-');
+  document.getElementById('heroSide').textContent = `Peito ${last.Lado || '—'}`;
+  document.getElementById('heroDuration').textContent = `${last.Duracao_Min ?? '--'} min`;
+  document.getElementById('heroTime').textContent = `${last.Inicio} às ${last.Termino || '--:--'}`;
+  document.getElementById('heroDate').textContent = (d && m) ? `${d}/${m}` : '--/--';
+  document.getElementById('heroDiff').textContent = `${last.Dificuldade ?? '-'}/5`;
+  document.getElementById('heroPain').textContent = `${last.Dor ?? '-'}/5`;
         statusEl.textContent = 'Sincronizado';
       } catch (e) {
         statusEl.textContent = 'Offline';
