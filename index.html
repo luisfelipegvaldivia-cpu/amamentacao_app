@@ -509,7 +509,7 @@
 
   <script>
     // COLE AQUI A SUA URL DO APPS SCRIPT TERMINADA EM /exec
-    const API_URL = 'SUA_URL_DO_APPS_SCRIPT_AQUI';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwdXxcKbgiXX45jUTrTbtWjudL0sgfqzo9yWR61QKhz378wmOYQxL6GOC7Sl6oJCYa0/exec';
 
     let records = [];
     let selectedSide = 'Esquerdo';
@@ -576,7 +576,6 @@
       });
     });
 
-    // Converte qualquer formato vindo da planilha para YYYY-MM-DD
     function normalizeDate(raw) {
       if (!raw) return '';
       const str = String(raw).trim().replace(/^'/, '');
@@ -584,8 +583,11 @@
       const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
 
-      const brMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
-      if (brMatch) return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
+      const brMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{2,4})/);
+      if (brMatch) {
+        const year = brMatch[3].length === 2 ? `20${brMatch[3]}` : brMatch[3];
+        return `${year}-${brMatch[2]}-${brMatch[1]}`;
+      }
 
       const parsed = new Date(str);
       if (!isNaN(parsed.getTime())) {
@@ -597,7 +599,6 @@
       return str;
     }
 
-    // Converte qualquer formato de hora vindo da planilha para HH:MM
     function normalizeTime(raw) {
       if (!raw) return '';
       const str = String(raw).trim().replace(/^'/, '');
@@ -619,6 +620,18 @@
       }
 
       return str;
+    }
+
+    function normalizeDuration(raw, inicio, termino) {
+      const num = Number(String(raw ?? '').replace(',', '.'));
+      if (!isNaN(num) && num > 0) {
+        if (num < 1) return Math.round(num * 1440);
+        return Math.round(num);
+      }
+      if (inicio && termino) {
+        return calculateMinutes(inicio, termino);
+      }
+      return 0;
     }
 
     function formatDateBR(isoDate) {
@@ -661,12 +674,17 @@
         }
 
         records = data
-          .map(r => ({
-            ...r,
-            Data: normalizeDate(r.Data),
-            Inicio: normalizeTime(r.Inicio),
-            Termino: normalizeTime(r.Termino)
-          }))
+          .map(r => {
+            const inicio = normalizeTime(r.Inicio);
+            const termino = normalizeTime(r.Termino);
+            return {
+              ...r,
+              Data: normalizeDate(r.Data),
+              Inicio: inicio,
+              Termino: termino,
+              Duracao_Min: normalizeDuration(r.Duracao_Min, inicio, termino)
+            };
+          })
           .filter(r => r.Data && r.Inicio)
           .sort((a, b) => `${b.Data}T${b.Inicio}`.localeCompare(`${a.Data}T${a.Inicio}`));
 
@@ -738,118 +756,3 @@
       const labels = chrono.map(r => `${formatDateBR(r.Data)} ${r.Inicio}`);
 
       if (chartDurationInstance) chartDurationInstance.destroy();
-      if (chartScoresInstance) chartScoresInstance.destroy();
-
-      chartDurationInstance = new Chart(document.getElementById('chartDuration'), {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [{
-            label: 'Minutos',
-            data: chrono.map(r => Number(r.Duracao_Min)),
-            backgroundColor: '#2D6A4F',
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true } }
-        }
-      });
-
-      chartScoresInstance = new Chart(document.getElementById('chartScores'), {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            {
-              label: 'Dificuldade',
-              data: chrono.map(r => Number(r.Dificuldade)),
-              borderColor: '#1B4332',
-              backgroundColor: 'rgba(27, 67, 50, 0.12)',
-              tension: 0.35,
-              fill: true
-            },
-            {
-              label: 'Dor',
-              data: chrono.map(r => Number(r.Dor)),
-              borderColor: '#74C69D',
-              backgroundColor: 'rgba(116, 198, 157, 0.15)',
-              tension: 0.35,
-              fill: true
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          scales: { y: { min: 0, max: 5, ticks: { stepSize: 1 } } }
-        }
-      });
-    }
-
-    document.getElementById('btnSave').addEventListener('click', async () => {
-      const btn = document.getElementById('btnSave');
-      const data = document.getElementById('inputDate').value;
-      const inicio = document.getElementById('inputStart').value;
-      const termino = document.getElementById('inputEnd').value;
-      const duracao_min = updateDuration();
-
-      if (!data || !inicio || !termino) {
-        alert('Preencha data, início e término.');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Salvando...';
-
-      const payload = {
-        id: Date.now().toString(),
-        data,
-        inicio,
-        termino,
-        duracao_min,
-        lado: selectedSide,
-        dificuldade: selectedDiff,
-        dor: selectedPain
-      };
-
-      try {
-        await fetch(API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-
-        records.unshift({
-          ID: payload.id,
-          Data: payload.data,
-          Inicio: payload.inicio,
-          Termino: payload.termino,
-          Duracao_Min: payload.duracao_min,
-          Lado: payload.lado,
-          Dificuldade: payload.dificuldade,
-          Dor: payload.dor
-        });
-        renderUI();
-        setTimeout(loadData, 2000);
-      } catch (e) {
-        alert('Erro ao enviar os dados: ' + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Salvar Mamada';
-      }
-    });
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(regs => {
-        for (let reg of regs) reg.unregister();
-      });
-    }
-
-    setDefaultDateTime();
-    loadData();
-  </script>
-</body>
-</html>
